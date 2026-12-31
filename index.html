@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PixelLab Studio - aplikasi web Pengolahan Citra Digital untuk demonstrasi UAS.">
+  <title>PixelLab Studio — Pengolahan Citra Digital</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/script.js" defer></script>
+</head>
+<body>
+<header><h1>PixelLab <span style="color:#7c9cff">/</span> Pengolahan Citra Digital</h1><p>Laboratorium citra berbasis web · Pemrosesan dilakukan langsung di browser · Tema gelap</p></header>
+<main class="wrap"><div class="app-layout">
+<aside class="sidebar">
+  <div class="side-scroll">
+    <div class="side-group"><h3>1. KONVERSI WARNA</h3>
+      <button class="side-item active" data-tab="warna" data-mode="gray">RGB → Grayscale</button>
+      <button class="side-item" data-tab="warna" data-mode="binary">RGB → Biner</button>
+      <button class="side-item" data-tab="warna" data-mode="hsv">RGB → HSV</button>
+      <button class="side-item" data-tab="warna" data-mode="ycbcr">RGB → YCbCr</button>
+    </div>
+    <div class="side-group"><h3>2. OPERASI PIKSEL</h3>
+      <label class="side-caption">ARITMETIKA (CITRA 1 &amp; 2)</label>
+      <div class="side-grid"><button class="side-item" data-tab="piksel" data-cat="arith" data-op="add">Add (+)</button><button class="side-item" data-tab="piksel" data-cat="arith" data-op="sub">Sub (−)</button><button class="side-item" data-tab="piksel" data-cat="arith" data-op="mul">Mul (×)</button><button class="side-item" data-tab="piksel" data-cat="arith" data-op="div">Div (÷)</button></div>
+      <label class="side-caption">LOGIKA (BINER / BITWISE)</label>
+      <div class="side-grid"><button class="side-item" data-tab="piksel" data-cat="logic" data-op="and">AND</button><button class="side-item" data-tab="piksel" data-cat="logic" data-op="or">OR</button><button class="side-item" data-tab="piksel" data-cat="logic" data-op="not">NOT</button><button class="side-item" data-tab="piksel" data-cat="logic" data-op="xor">XOR</button></div>
+      <label class="side-caption">INTENSITAS</label>
+      <div class="side-grid"><button class="side-item" data-tab="piksel" data-cat="intensity" data-op="bright">Brightness</button><button class="side-item" data-tab="piksel" data-cat="intensity" data-op="contrast">Contrast</button><button class="side-item" data-tab="piksel" data-cat="intensity" data-op="negative">Negative</button></div>
+      <label class="side-caption">OPERASI AMBANG</label>
+      <div class="side-grid"><button class="side-item" data-tab="piksel" data-cat="threshold" data-op="global">Global Thresh</button><button class="side-item" data-tab="piksel" data-cat="threshold" data-op="adaptive">Adaptive Thresh</button></div>
+    </div>
+    <div class="side-group"><h3>3. HISTOGRAM</h3>
+      <button class="side-item" data-tab="hist" data-hist="gray">Histogram Grayscale</button><button class="side-item" data-tab="hist" data-hist="rgb">Histogram RGB</button><button class="side-item" data-tab="hist" data-hist="norm">Histogram Normalisasi</button><button class="side-item" data-tab="hist" data-histop="stretch">Histogram Stretching</button><button class="side-item" data-tab="hist" data-histop="match">Histogram Matching</button>
+    </div>
+    <div class="side-group"><h3>4. TRANSFORMASI GEOMETRI</h3>
+      <button class="side-item" data-tab="geo" data-geo="translate">Translasi</button><button class="side-item" data-tab="geo" data-geo="rotate">Rotasi</button><button class="side-item" data-tab="geo" data-geo="scale">Scaling</button><button class="side-item" data-tab="geo" data-geo="flipH">Flipping Horizontal</button><button class="side-item" data-tab="geo" data-geo="flipV">Flipping Vertikal</button>
+    </div>
+    <div class="side-group"><h3>5. PERBAIKAN CITRA · NPM 6</h3>
+      <button class="side-item" data-tab="pilihan" data-enhance="gamma">Gamma Correction</button><button class="side-item" data-tab="pilihan" data-enhance="equalize">Histogram Equalization</button>
+    </div>
+  </div>
+</aside>
+<div class="workspace">
+<div class="top">
+ <div class="panel"><h2>01 · Citra masukan</h2><label class="hint">Unggah citra utama (A)</label><input id="fileA" type="file" accept="image/*"><div class="imagebox"><small>Pratinjau citra A</small><canvas id="canvasA"></canvas><span id="emptyA" class="muted">Belum ada citra</span></div></div>
+ <div class="panel"><h2>02 · Citra kedua / referensi</h2><label class="hint">Untuk operasi dua citra dan histogram matching</label><input id="fileB" type="file" accept="image/*"><div class="imagebox"><small>Pratinjau citra B</small><canvas id="canvasB"></canvas><span id="emptyB" class="muted">Belum ada citra</span></div></div>
+</div>
+
+<section class="tool active" id="warna"><div class="panel"><h2>Konversi ruang warna</h2><p class="hint">Pilih representasi keluaran. HSV dan YCbCr ditampilkan sebagai kanal visual agar perubahan setiap komponen dapat diamati.</p><div class="controls"><label>Metode <select id="colorMode"><option value="gray">RGB → Grayscale</option><option value="binary">RGB → Biner (Thresholding)</option><option value="hsv">RGB → HSV (visualisasi kanal)</option><option value="ycbcr">RGB → YCbCr (visualisasi kanal)</option></select></label><label>Threshold <input id="colorThreshold" type="range" min="0" max="255" value="128"><b id="ctVal">128</b></label><button class="primary" onclick="runColor()">Proses</button></div><div class="method" id="colorTheory">Grayscale mengubah RGB menjadi satu intensitas luminans menggunakan Y = 0,299R + 0,587G + 0,114B.</div></div></section>
+<section class="tool" id="piksel"><div class="panel"><h2>Operasi piksel</h2><div class="controls"><label>Kategori <select id="pixelCat"><option value="arith">Aritmetika dua citra</option><option value="logic">Logika dua citra</option><option value="intensity">Intensitas</option><option value="threshold">Ambang</option></select></label><label>Operasi <select id="pixelOp"></select></label></div><div class="controls" id="pixelParams"></div><div class="method" id="pixelTheory"></div><button class="primary" onclick="runPixel()">Jalankan operasi</button><p class="hint">Citra B wajib diunggah untuk operasi aritmetika dan logika. Ukuran citra B akan disesuaikan ke dimensi citra A.</p></div></section>
+<section class="tool" id="hist"><div class="toolgrid"><div class="panel"><h2>Analisis histogram</h2><div class="controls"><label>Tampilan <select id="histMode"><option value="gray">Grayscale</option><option value="rgb">RGB (tiga kanal)</option><option value="norm">Histogram normalisasi</option></select></label><button onclick="drawHistogram()">Perbarui histogram</button></div><canvas id="histCanvas" class="hist" width="700" height="180"></canvas><p id="histInfo" class="stats"></p></div><div class="panel"><h2>Pengolahan histogram</h2><div class="controls"><label>Metode <select id="histOp"><option value="stretch">Histogram Stretching</option><option value="match">Histogram Matching / Specification</option></select></label></div><div class="method" id="histTheory">Stretching memetakan rentang intensitas aktual ke rentang 0–255 agar kontras global meningkat.</div><button class="primary" onclick="runHistogram()">Terapkan</button><p class="hint">Histogram matching menggunakan citra B sebagai citra referensi distribusi intensitas.</p></div></div></section>
+<section class="tool" id="geo"><div class="panel"><h2>Transformasi geometri</h2><div class="controls"><label>Transformasi <select id="geoOp"><option value="translate">Translasi</option><option value="rotate">Rotasi</option><option value="scale">Scaling</option><option value="flipH">Flipping horizontal</option><option value="flipV">Flipping vertikal</option></select></label><label id="geoL1">X <input id="geoX" type="number" value="30"></label><label id="geoL2">Y <input id="geoY" type="number" value="20"></label><button class="primary" onclick="runGeo()">Terapkan transformasi</button></div><div class="method" id="geoTheory">Translasi menggeser posisi piksel sebesar (dx, dy). Area baru yang tidak memiliki data diisi hitam.</div></div></section>
+<section class="tool" id="pilihan"><div class="panel"><h2>Fitur pilihan · Perbaikan citra</h2><p class="hint">Digit terakhir NPM 2517051086 adalah 6, sehingga kategori yang digunakan adalah Perbaikan Citra. Dipilih dua metode perbaikan intensitas: Gamma Correction dan Histogram Equalization.</p><div class="controls"><label>Metode <select id="enhanceOp"><option value="gamma">Gamma Correction</option><option value="equalize">Histogram Equalization</option></select></label><label id="gammaWrap">Gamma γ <input id="gamma" type="range" min="0.2" max="3" step="0.1" value="1.4"><b id="gammaVal">1.4</b></label><button class="primary" onclick="runEnhance()">Proses perbaikan</button></div><div class="method" id="enhanceTheory"><b>Gamma Correction.</b> Transformasi nonlinier s = 255(r/255)<sup>γ</sup>. Gamma di bawah 1 mencerahkan citra, sedangkan gamma di atas 1 menggelapkan citra. Metode ini mengatur kecerahan secara nonlinier.</div><p class="hint">Histogram Equalization meratakan distribusi kumulatif intensitas untuk memperluas kontras, terutama ketika intensitas terkumpul pada rentang sempit.</p></div></section>
+<div class="panel" style="margin-top:16px"><h2>Hasil pemrosesan</h2><div class="preview"><div class="imagebox"><small>Hasil citra</small><canvas id="resultCanvas"></canvas><span id="emptyResult" class="muted">Hasil akan tampil di sini</span></div><div><h3>Informasi proses</h3><div id="resultInfo" class="stats">Belum ada proses yang dijalankan.</div><div class="controls"><button class="primary" id="downloadBtn" onclick="downloadResult()" disabled>Unduh hasil PNG</button><button onclick="resetResult()">Bersihkan hasil</button></div></div></div></div></div></div>
+</main><footer>PixelLab · Aplikasi demonstrasi Pengolahan Citra Digital · Seluruh pemrosesan dilakukan secara lokal di browser.</footer>
+</body>
+</html>
